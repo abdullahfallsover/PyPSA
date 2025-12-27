@@ -9,11 +9,12 @@ from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
-from pypsa.clustering import spatial, temporal
+from pypsa.clustering import culling, spatial, temporal
 from pypsa.common import _scenarios_not_implemented
 
 if TYPE_CHECKING:
     from pypsa import Network
+    from pypsa.clustering.culling import CullingResult
     from pypsa.clustering.spatial import Clustering
 
 
@@ -85,5 +86,29 @@ class ClusteringAccessor:
         """Wrap [`get_clustering_from_busmap`][pypsa.clustering.ClusteringAccessor.get_clustering_from_busmap]."""
         return spatial.get_clustering_from_busmap(self.n, *args, **kwargs)
 
+    @_scenarios_not_implemented
+    @wraps(culling.cull_network)
+    def cull(self, *args: Any, **kwargs: Any) -> "CullingResult":
+        """Cull network components based on threshold.
 
-__all__ = ["ClusteringAccessor", "spatial", "temporal"]
+        Creates a simplified network by removing components below a score
+        threshold, enabling deterministic approximation of historical network
+        states.
+
+        See [`pypsa.clustering.culling.cull_network`][] for full documentation.
+
+        Returns
+        -------
+        CullingResult
+            Dataclass containing culled network and metadata.
+
+        Examples
+        --------
+        >>> result = n.cluster.cull(threshold=0.5, scoring="capacity")
+        >>> simplified_n = result.n
+
+        """
+        return culling.cull_network(self.n, *args, **kwargs)
+
+
+__all__ = ["ClusteringAccessor", "culling", "spatial", "temporal"]
